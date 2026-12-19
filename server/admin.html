@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>青藤学情 AI · 运营管理后台</title>
+    <style>
+      :root {
+        --bg: #f6f5f0;
+        --card: #ffffff;
+        --ink: #1e293b;
+        --muted: #64748b;
+        --line: #e2dfd7;
+        --brand: #0f5132;
+        --brand-soft: #ecfdf5;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+        --danger: #be123c;
+        --danger-soft: #fff1f2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+      header {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 12px; margin-bottom: 20px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .badge {
+        background: var(--brand); color: #fff; font-weight: 700; font-size: 13px;
+        padding: 6px 10px; border-radius: 10px;
+      }
+      h1 { margin: 0; font-size: 18px; }
+      .sub { font-size: 12px; color: var(--muted); }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+        padding: 18px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(15,23,42,.03);
+      }
+      .grid-4 {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;
+        margin-bottom: 16px;
+      }
+      .stat {
+        background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+      }
+      .stat-label { font-size: 12px; color: var(--muted); }
+      .stat-val { font-size: 26px; font-weight: 800; color: var(--brand); margin-top: 4px; }
+      .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+      label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+      input, select {
+        font: inherit; font-size: 13px; padding: 9px 11px; border: 1px solid var(--line);
+        border-radius: 10px; background: #fff; color: var(--ink); min-height: 38px;
+      }
+      input:focus, select:focus { outline: none; border-color: var(--brand); }
+      button {
+        font: inherit; font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 10px;
+        border: 1px solid transparent; cursor: pointer; min-height: 38px;
+      }
+      .btn-primary { background: var(--brand); color: #fff; }
+      .btn-primary:hover { background: #14653f; }
+      .btn-ghost { background: #fff; border-color: var(--line); color: var(--ink); }
+      .btn-ghost:hover { background: #f8fafc; }
+      .btn-sm { padding: 5px 10px; font-size: 12px; min-height: 30px; border-radius: 8px; }
+      .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #fecdd3; }
+      .pill {
+        display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px;
+        border-radius: 999px; background: var(--brand-soft); color: var(--brand);
+      }
+      .pill-warn { background: var(--amber-soft); color: var(--amber); }
+      .pill-off { background: var(--danger-soft); color: var(--danger); }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+      th { font-size: 12px; color: var(--muted); font-weight: 600; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+      .toast {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+        font-size: 13px; display: none; z-index: 99;
+      }
+      button:disabled { opacity: .55; cursor: wait; }
+      .tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+      .tabs [aria-selected="true"] { background: var(--brand); color: white; border-color: var(--brand); }
+      .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      .settings-grid input { width: 100%; }
+      .settings-wide { grid-column: 1 / -1; }
+      .settings-title { margin: 0 0 6px; font-size: 16px; }
+      .settings-help { margin: 0 0 18px; font-size: 12px; color: var(--muted); }
+      .feedback { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .feedback[data-state="error"] { color: var(--danger); }
+      .feedback[data-state="success"] { color: var(--brand); }
+      .qr-preview { display: block; max-width: 210px; max-height: 210px; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; }
+      @media (max-width: 600px) { .settings-grid { grid-template-columns: minmax(0, 1fr); } .tabs button { flex: 1; padding: 9px 6px; } }
+      .hidden { display: none !important; }
+      .new-codes {
+        margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--brand-soft);
+        border: 1px solid #a7f3d0; font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <span class="badge">青藤后台</span>
+          <div>
+            <h1>青藤学情 AI · 运营管理</h1>
+            <div class="sub">激活码与活跃度 · 系统配置 · 客服与备案</div>
+          </div>
+        </div>
+        <div class="row">
+          <a href="/" class="btn-ghost" style="text-decoration:none;display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;">返回工作台</a>
+          <button id="btnLogout" class="btn-ghost hidden" type="button">退出登录</button>
+        </div>
+      </header>
+
+      <!-- Login Card -->
+      <section id="loginCard" class="card" style="max-width:440px;margin:40px auto;">
+        <h2 style="margin:0 0 6px;font-size:16px;">管理员密钥登录</h2>
+        <p class="sub" style="margin:0 0 14px;">请输入服务器 <code>~/apps/qingteng-ai/.env</code> 中的 <code>ADMIN_SECRET</code></p>
+        <form id="loginForm" class="row">
+          <div style="flex:1;min-width:220px;">
+            <label for="secretInput">管理密钥</label>
+            <input id="secretInput" type="password" required placeholder="输入 ADMIN_SECRET" style="width:100%;" />
+          </div>
+          <button type="submit" class="btn-primary">登录后台</button>
+        </form>
+        <div id="loginError" class="sub" style="color:var(--danger);margin-top:10px;"></div>
+      </section>
+
+      <!-- Dashboard -->
+      <main id="dashboard" class="hidden">
+        <div class="tabs" role="tablist" aria-label="后台管理">
+          <button id="activityTab" class="btn-ghost" type="button" role="tab" aria-selected="true" aria-controls="activityPanel">激活码与活跃度</button>
+          <button id="settingsTab" class="btn-ghost" type="button" role="tab" aria-selected="false" aria-controls="settingsPanel" tabindex="-1">系统与运营设置</button>
+        </div>
+        <div id="activityPanel" role="tabpanel" aria-labelledby="activityTab">
+        <div class="grid-4">
+          <div class="stat">
+            <div class="stat-label">已发激活码总数</div>
+            <div id="statTotalCodes" class="stat-val">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">已真实活跃的码</div>
+            <div id="statActiveCodes" class="stat-val">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">激活码累计调用 AI 次数</div>
+            <div id="statTotalUsed" class="stat-val">0</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">免费体验设备 / 次数</div>
+            <div id="statFree" class="stat-val" style="font-size:20px;">0 / 0</div>
+          </div>
+        </div>
+
+        <!-- Generate Code Card -->
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+            <h2 style="margin:0;font-size:15px;">一键生成激活码（发给视频号 / 微信老师）</h2>
+            <span id="llmBadge" class="pill pill-warn">检测模型状态中...</span>
+          </div>
+          <form id="genForm" class="row">
+            <div style="flex:1;min-width:220px;">
+              <label for="tierSelect">套餐档位</label>
+              <select id="tierSelect" style="width:100%;">
+                <option value="seed">视频号种子共创 (免费1年·首批100次)</option>
+                <option value="trial">首月体验卡 ¥19.9 (60次)</option>
+                <option value="pro">个体老师年费版 ¥599 (1200次)</option>
+                <option value="studio">工作室门店版 ¥1999 (6000次)</option>
+                <option value="pack">AI 算力加油包 ¥49 (100次)</option>
+              </select>
+            </div>
+            <div style="width:90px;">
+              <label for="countInput">数量</label>
+              <input id="countInput" type="number" min="1" max="50" value="1" style="width:100%;" />
+            </div>
+            <div style="flex:1.2;min-width:200px;">
+              <label for="noteInput">老师备注（方便回访迭代）</label>
+              <input id="noteInput" type="text" placeholder="例：视频号第1位-李老师(初中数学)" style="width:100%;" />
+            </div>
+            <button type="submit" class="btn-primary">立即生成</button>
+          </form>
+          <div id="newCodesBox" class="new-codes hidden"></div>
+        </section>
+
+        <!-- Code Table -->
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:15px;">激活码使用活跃度看板</h2>
+            <button id="btnRefresh" type="button" class="btn-ghost btn-sm">刷新数据</button>
+          </div>
+          <div class="row" style="margin-bottom:12px;">
+            <div style="flex:1;min-width:200px;">
+              <label for="codeSearch">筛选激活码、老师备注或套餐档位</label>
+              <input id="codeSearch" type="search" placeholder="例：QT-SEED、李老师、studio" style="width:100%;" />
+            </div>
+            <button id="btnExportCsv" type="button" class="btn-ghost">导出 CSV 台账</button>
+          </div>
+          <p id="filterCount" class="sub" role="status"></p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>激活码</th>
+                  <th>档位 / 状态</th>
+                  <th>已用 / 剩余</th>
+                  <th>最近活跃</th>
+                  <th>老师备注</th>
+                  <th>快捷操作</th>
+                </tr>
+              </thead>
+              <tbody id="codesTbody"></tbody>
+            </table>
+          </div>
+        </section>
+        </div>
+        <div id="settingsPanel" class="hidden" role="tabpanel" aria-labelledby="settingsTab">
+          <p id="configLoadStatus" class="feedback" role="status"></p>
+          <button id="btnReloadConfig" type="button" class="btn-ghost hidden">重试加载配置</button>
+          <form id="configForm">
+            <fieldset id="configFields" disabled style="border:0;padding:0;margin:0;min-width:0;">
+              <section class="card">
+                <h2 class="settings-title">托管大模型 API 配置</h2>
+                <p class="settings-help">支持 OpenAI 兼容接口。保存后，新的 AI 请求立即使用最新配置。</p>
+                <div class="settings-grid">
+                  <div class="settings-wide">
+                    <label for="openaiBaseUrl">Base URL</label>
+                    <input id="openaiBaseUrl" type="url" required placeholder="https://api.openai.com/v1" />
+                    <div class="row" style="margin-top:8px;">
+                      <span class="sub">快速填入：</span>
+                      <button type="button" class="btn-ghost btn-sm" data-preset="dashscope">通义千问 DashScope</button>
+                      <button type="button" class="btn-ghost btn-sm" data-preset="openai">OpenAI</button>
+                      <button type="button" class="btn-ghost btn-sm" data-preset="deepseek">DeepSeek</button>
+                    </div>
+                  </div>
+                  <div class="settings-wide">
+                    <label for="openaiModel">模型名</label>
+                    <input id="openaiModel" type="text" required maxlength="4096" placeholder="例如 qwen-plus" />
+                  </div>
+                  <div class="settings-wide">
+                    <label for="openaiApiKey">API Key</label>
+                    <div class="row">
+                      <input id="openaiApiKey" type="password" autocomplete="new-password" maxlength="4096" placeholder="留空保持当前 Key" style="flex:1;min-width:160px;" />
+                      <button id="btnClearApiKey" type="button" class="btn-danger">清除 Key</button>
+                    </div>
+                    <p id="apiKeyStatus" class="sub" aria-live="polite"></p>
+                  </div>
+                </div>
+                <button id="btnTestLlm" type="button" class="btn-ghost">一键测试大模型连通性</button>
+                <p class="sub">测试使用当前表单配置；留空的 Key 沿用已保存的 Key。测试不会保存配置或扣除体验次数。</p>
+                <p id="llmTestStatus" class="feedback" role="status"></p>
+              </section>
+              <section class="card">
+                <h2 class="settings-title">客服购买渠道与合规备案配置</h2>
+                <p class="settings-help">客服信息与备案号会同步到用户端及官网；留空可移除对应信息。</p>
+                <div class="settings-grid">
+                  <div><label for="supportWechatId">官方微信号</label><input id="supportWechatId" type="text" maxlength="4096" /></div>
+                  <div><label for="supportEmail">客服邮箱</label><input id="supportEmail" type="email" maxlength="4096" /></div>
+                  <div><label for="icpBeian">备案号</label><input id="icpBeian" type="text" maxlength="4096" placeholder="例如 苏ICP备……号" /></div>
+                  <div><label for="freeTrialLimit">免费体验次数</label><input id="freeTrialLimit" type="number" min="0" step="1" required /></div>
+                  <div class="settings-wide">
+                    <label for="supportQrUrl">微信 / 收款二维码图片地址</label>
+                    <input id="supportQrUrl" type="url" placeholder="https://…（也可直接上传图片）" />
+                    <label for="supportQrFile" style="margin-top:12px;">直接上传二维码</label>
+                    <input id="supportQrFile" type="file" accept="image/png,image/jpeg,image/webp" />
+                    <p class="sub">自动压缩为最长边不超过 420px 的 PNG / JPEG，保存大小不超过 500KB。</p>
+                    <img id="supportQrPreview" class="qr-preview hidden" alt="客服二维码预览" referrerpolicy="no-referrer" />
+                    <button id="btnRemoveQr" type="button" class="btn-danger btn-sm">移除二维码</button>
+                    <p id="qrStatus" class="feedback" role="status"></p>
+                  </div>
+                </div>
+              </section>
+              <button id="btnSaveConfig" type="submit" class="btn-primary">保存配置（立即生效）</button>
+            </fieldset>
+            <p id="configSaveStatus" class="feedback" role="status"></p>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const SECRET_KEY = 'qingteng_admin_secret';
+      const $ = (id) => document.getElementById(id);
+      let allCodes = [];
+      let catalog = {};
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.style.display = 'block';
+        clearTimeout(el._t);
+        el._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      }
+
+      function getSecret() {
+        return sessionStorage.getItem(SECRET_KEY) || '';
+      }
+
+      function copyText(text) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制：' + text));
+      }
+
+      function fmtTime(iso) {
+        if (!iso) return '尚未调用';
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        } catch {
+          return iso.slice(0, 16);
+        }
+      }
+
+      async function api(path, options = {}) {
+        const res = await fetch(path, {
+          ...options,
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Secret': getSecret(),
+            ...(options.headers || {}),
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('请求失败 ' + res.status));
+        return data;
+      }
+
+      async function loadOverview() {
+        const data = await api('/api/admin/overview');
+        $('loginCard').classList.add('hidden');
+        $('dashboard').classList.remove('hidden');
+        $('btnLogout').classList.remove('hidden');
+
+        $('statTotalCodes').textContent = data.summary.totalCodes;
+        $('statActiveCodes').textContent = data.summary.activeCodes;
+        $('statTotalUsed').textContent = data.summary.totalUsed;
+        $('statFree').textContent = `${data.summary.freeTrialDevices} 人 / ${data.summary.freeTrialUsed} 次`;
+
+        const llmBadge = $('llmBadge');
+        if (data.llmConfigured) {
+          llmBadge.textContent = '真实大模型 API：已启用';
+          llmBadge.className = 'pill';
+        } else {
+          llmBadge.textContent = '演示模式（未配置 OPENAI_API_KEY）';
+          llmBadge.className = 'pill pill-warn';
+        }
+
+        allCodes = data.codes;
+        catalog = data.catalog || {};
+        renderCodes();
+      }
+
+      let configLoaded = false;
+      let clearApiKey = false;
+      let qrDataUrl = '';
+      let qrVersion = 0;
+      let qrBusy = false;
+      const configFields = ['openaiBaseUrl', 'openaiModel', 'supportWechatId', 'supportEmail', 'icpBeian', 'freeTrialLimit'];
+
+      function feedback(id, text, state = '') {
+        $(id).textContent = text;
+        $(id).dataset.state = state;
+      }
+
+      function previewQr(value) {
+        const img = $('supportQrPreview');
+        const allowed = /^https?:\/\//i.test(value) || /^data:image\/[a-z0-9.+-]+;base64,/i.test(value);
+        img.classList.toggle('hidden', !allowed);
+        if (allowed) img.src = value; else img.removeAttribute('src');
+      }
+      $('supportQrPreview').addEventListener('error', () => {
+        feedback('qrStatus', '图片无法预览，请检查图片地址。', 'error');
+      });
+
+      function applyConfig(config) {
+        for (const key of configFields) $(key).value = config[key];
+        $('openaiApiKey').value = '';
+        clearApiKey = false;
+        $('btnClearApiKey').textContent = '清除 Key';
+        $('apiKeyStatus').textContent = config.hasApiKey ? `当前 Key：${config.maskedApiKey} · 留空保持当前 Key` : '尚未配置 API Key · 当前为演示模式';
+        qrDataUrl = config.supportQrUrl.startsWith('data:') ? config.supportQrUrl : '';
+        $('supportQrUrl').value = qrDataUrl ? '' : config.supportQrUrl;
+        $('supportQrFile').value = '';
+        previewQr(config.supportQrUrl);
+        feedback('qrStatus', qrDataUrl ? '已保存上传的二维码；可上传新图片替换。' : '');
+      }
+
+      async function loadConfig() {
+        $('configFields').disabled = true;
+        $('btnReloadConfig').classList.add('hidden');
+        feedback('configLoadStatus', '正在加载配置…');
+        try {
+          const { config } = await api('/api/admin/config');
+          applyConfig(config);
+          configLoaded = true;
+          $('configFields').disabled = false;
+          feedback('configLoadStatus', '');
+        } catch (error) {
+          feedback('configLoadStatus', error.message, 'error');
+          $('btnReloadConfig').classList.remove('hidden');
+        }
+      }
+      $('btnReloadConfig').addEventListener('click', loadConfig);
+
+      function selectTab(settings) {
+        for (const [id, active] of [['settingsTab', settings], ['activityTab', !settings]]) {
+          $(id).setAttribute('aria-selected', String(active));
+          $(id).tabIndex = active ? 0 : -1;
+        }
+        $('settingsPanel').classList.toggle('hidden', !settings);
+        $('activityPanel').classList.toggle('hidden', settings);
+        if (settings && !configLoaded) loadConfig();
+      }
+      for (const id of ['activityTab', 'settingsTab']) {
+        $(id).addEventListener('click', () => selectTab(id === 'settingsTab'));
+        $(id).addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const settings = event.key === 'End' || (event.key !== 'Home' && id === 'activityTab');
+          selectTab(settings);
+          $(settings ? 'settingsTab' : 'activityTab').focus();
+        });
+      }
+      const presets = {
+        dashscope: ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-plus'],
+        openai: ['https://api.openai.com/v1', 'gpt-4o-mini'],
+        deepseek: ['https://api.deepseek.com/v1', 'deepseek-chat'],
+      };
+      document.querySelectorAll('[data-preset]').forEach((button) => button.addEventListener('click', () => {
+        [$('openaiBaseUrl').value, $('openaiModel').value] = presets[button.dataset.preset];
+        feedback('llmTestStatus', '已填入预设，请填写对应服务的 API Key 后测试。');
+      }));
+      $('btnClearApiKey').addEventListener('click', () => {
+        clearApiKey = !clearApiKey;
+        $('openaiApiKey').value = '';
+        $('btnClearApiKey').textContent = clearApiKey ? '撤销清除' : '清除 Key';
+        $('apiKeyStatus').textContent = clearApiKey ? '待清除：保存后停用当前 Key（含环境变量中的 Key）。' : '已撤销清除，留空保持当前 Key。';
+      });
+      $('openaiApiKey').addEventListener('input', () => {
+        clearApiKey = false;
+        $('btnClearApiKey').textContent = '清除 Key';
+        $('apiKeyStatus').textContent = $('openaiApiKey').value.trim() ? '新 Key 待保存。' : '留空保持当前 Key。';
+      });
+      function llmValues() {
+        return { openaiBaseUrl: $('openaiBaseUrl').value.trim(), openaiModel: $('openaiModel').value.trim(),
+          openaiApiKey: $('openaiApiKey').value.trim(), clearApiKey };
+      }
+      $('btnTestLlm').addEventListener('click', async () => {
+        if (!$('openaiBaseUrl').reportValidity() || !$('openaiModel').reportValidity()) return;
+        $('btnTestLlm').disabled = true;
+        feedback('llmTestStatus', '正在连接大模型，最长约 15 秒…');
+        try {
+          const data = await api('/api/admin/test-llm', { method: 'POST', body: JSON.stringify(llmValues()) });
+          if (!data.ok) throw new Error(data.error || '连接失败');
+          feedback('llmTestStatus', `连接成功 · ${data.latencyMs} ms · ${data.model}\n${data.reply}`, 'success');
+        } catch (error) { feedback('llmTestStatus', error.message, 'error'); }
+        finally { $('btnTestLlm').disabled = false; }
+      });
+
+      $('supportQrUrl').addEventListener('input', () => {
+        qrVersion++;
+        qrDataUrl = '';
+        $('supportQrFile').value = '';
+        previewQr($('supportQrUrl').value.trim());
+        feedback('qrStatus', '');
+      });
+      $('btnRemoveQr').addEventListener('click', () => {
+        qrVersion++;
+        qrDataUrl = '';
+        $('supportQrUrl').value = '';
+        $('supportQrFile').value = '';
+        previewQr('');
+        feedback('qrStatus', '二维码待移除，保存后生效。');
+      });
+      async function compressQr(file) {
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) throw new Error('请选择 PNG、JPEG 或 WebP 图片');
+        if (file.size > 20 * 1024 * 1024) throw new Error('原图请勿超过 20MB');
+        const url = URL.createObjectURL(file);
+        try {
+          const img = new Image();
+          img.src = url;
+          await img.decode();
+          const scale = Math.min(1, 420 / Math.max(img.naturalWidth, img.naturalHeight));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const context = canvas.getContext('2d');
+          context.fillStyle = '#ffffff';
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(img, 0, 0, canvas.width, canvas.height);
+          let result = canvas.toDataURL('image/png');
+          for (const quality of [0.9, 0.8, 0.65, 0.5]) {
+            if (result.length <= 500 * 1024) break;
+            result = canvas.toDataURL('image/jpeg', quality);
+          }
+          if (result.length > 500 * 1024) throw new Error('压缩后仍超过 500KB，请选择更简单的二维码图片');
+          return result;
+        } finally { URL.revokeObjectURL(url); }
+      }
+      $('supportQrFile').addEventListener('change', async () => {
+        const file = $('supportQrFile').files[0];
+        if (!file) return;
+        const version = ++qrVersion;
+        qrBusy = true;
+        $('btnSaveConfig').disabled = true;
+        feedback('qrStatus', '正在压缩图片…');
+        try {
+          const result = await compressQr(file);
+          if (version !== qrVersion) return;
+          qrDataUrl = result;
+          $('supportQrUrl').value = '';
+          previewQr(result);
+          feedback('qrStatus', `图片已压缩 · ${Math.ceil(result.length / 1024)}KB · 保存后生效`, 'success');
+        } catch (error) {
+          if (version === qrVersion) feedback('qrStatus', error.message || '图片读取失败', 'error');
+        } finally {
+          // Each selection can finish out of order; only the newest upload releases the save button.
+          if (version === qrVersion || !$('supportQrFile').files.length) {
+            qrBusy = false;
+            $('btnSaveConfig').disabled = false;
+          }
+        }
+      });
+      $('configForm').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (qrBusy || !configLoaded) return;
+        const values = { ...Object.fromEntries(configFields.map((key) => [key, $(key).value.trim()])), ...llmValues(),
+          freeTrialLimit: Number($('freeTrialLimit').value), supportQrUrl: qrDataUrl || $('supportQrUrl').value.trim() };
+        $('configFields').disabled = true;
+        feedback('configSaveStatus', '正在保存…');
+        try {
+          const { config } = await api('/api/admin/config', { method: 'PUT', body: JSON.stringify(values) });
+          applyConfig(config);
+          feedback('configSaveStatus', '配置已保存并立即生效。', 'success');
+          loadOverview().catch(() => {});
+        } catch (error) { feedback('configSaveStatus', error.message, 'error'); }
+        finally { $('configFields').disabled = false; }
+      });
+
+      function filterCodes(codes, query) {
+        const search = query.trim().toLocaleLowerCase();
+        return codes.filter((item) => [item.code, item.note, item.tier, item.planName, catalog[item.tier]?.label]
+          .some((value) => String(value || '').toLocaleLowerCase().includes(search)));
+      }
+
+      function renderCodes() {
+        const filtered = filterCodes(allCodes, $('codeSearch').value);
+        $('filterCount').textContent = `显示 ${filtered.length} / ${allCodes.length} 条 · CSV 导出全部激活码，不受筛选影响`;
+        const tbody = $('codesTbody');
+        tbody.innerHTML = '';
+        for (const item of filtered) {
+          const tr = document.createElement('tr');
+          const statusPill = item.disabled
+            ? '<span class="pill pill-off">已停用</span>'
+            : item.remainingCredits <= 0
+              ? '<span class="pill pill-warn">已耗尽</span>'
+              : `<span class="pill">${item.planName}</span>`;
+
+          tr.innerHTML = `
+            <td><code>${item.code}</code></td>
+            <td><span class="sub">${item.tier}</span> / ${statusPill}</td>
+            <td><strong>${item.usedCount}</strong> / ${item.remainingCredits} 次</td>
+            <td>${fmtTime(item.lastUsedAt)}</td>
+            <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;">${(item.note || '-').replace(/</g, '&lt;')}</td>
+            <td>
+              <button class="btn-ghost btn-sm" data-copy="${item.code}">复制</button>
+              <button class="btn-ghost btn-sm" data-add="${item.code}">+100次</button>
+              <button class="${item.disabled ? 'btn-ghost' : 'btn-danger'} btn-sm" data-toggle="${item.code}" data-disabled="${item.disabled}">
+                ${item.disabled ? '恢复' : '停用'}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+        if (!filtered.length) {
+          const row = tbody.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 6;
+          cell.textContent = '没有匹配的激活码，请调整筛选条件。';
+        }
+      }
+
+      function csvCell(value) {
+        let text = String(value ?? '');
+        // Keep spreadsheet applications from executing notes as formulas.
+        if (/^[\s]*[=+@-]|^[\t\r\n]/.test(text)) text = "'" + text;
+        return '"' + text.replace(/"/g, '""') + '"';
+      }
+
+      function buildCodesCsv(codes) {
+        const rows = [['激活码', '套餐档位', '套餐名称', '总额度', '已用次数', '剩余额度', '状态', '去水印', '创建时间', '最近使用时间', '更新时间', '老师备注'],
+          ...codes.map((item) => [item.code, item.tier, item.planName, item.totalCredits, item.usedCount,
+            item.remainingCredits, item.disabled ? '已停用' : item.remainingCredits <= 0 ? '已耗尽' : '可用',
+            item.hideWatermark ? '是' : '否', item.createdAt, item.lastUsedAt, item.updatedAt, item.note])];
+        return '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+      }
+
+      $('codeSearch').addEventListener('input', renderCodes);
+      $('btnExportCsv').addEventListener('click', async () => {
+        const button = $('btnExportCsv');
+        button.disabled = true;
+        try {
+          await loadOverview();
+          const blob = new Blob([buildCodesCsv(allCodes)], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `青藤激活码台账-${new Date().toISOString().slice(0, 10)}.csv`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`已导出全部 ${allCodes.length} 条激活码`);
+        } catch (error) {
+          showToast(error.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('loginError').textContent = '';
+        sessionStorage.setItem(SECRET_KEY, $('secretInput').value.trim());
+        try {
+          await loadOverview();
+          showToast('登录成功');
+        } catch (err) {
+          sessionStorage.removeItem(SECRET_KEY);
+          $('loginError').textContent = err.message;
+        }
+      });
+
+      $('btnLogout').addEventListener('click', () => {
+        sessionStorage.removeItem(SECRET_KEY);
+        location.reload();
+      });
+
+      $('btnRefresh').addEventListener('click', () => {
+        loadOverview().then(() => showToast('数据已刷新')).catch((e) => showToast(e.message));
+      });
+
+      $('genForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          const data = await api('/api/admin/codes', {
+            method: 'POST',
+            body: JSON.stringify({
+              tier: $('tierSelect').value,
+              count: Number($('countInput').value || 1),
+              note: $('noteInput').value.trim(),
+            }),
+          });
+          const codes = data.codes.map((c) => c.code);
+          const box = $('newCodesBox');
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div><strong>生成成功：</strong><code>${codes.join(' , ')}</code></div>
+              <button type="button" class="btn-primary btn-sm" id="copyNewCodesBtn">一键复制激活码</button>
+            </div>
+          `;
+          $('copyNewCodesBtn').onclick = () => copyText(codes.join('\n'));
+          $('noteInput').value = '';
+          await loadOverview();
+          showToast('已生成 ' + codes.length + ' 个激活码');
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      $('codesTbody').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.copy) {
+          copyText(btn.dataset.copy);
+          return;
+        }
+        if (btn.dataset.add) {
+          try {
+            await api('/api/admin/codes', {
+              method: 'PATCH',
+              body: JSON.stringify({ code: btn.dataset.add, addCredits: 100 }),
+            });
+            await loadOverview();
+            showToast('已为 ' + btn.dataset.add + ' 增加 100 次额度');
+          } catch (err) {
+            showToast(err.message);
+          }
+          return;
+        }
+        if (btn.dataset.toggle) {
+          const nextDisabled = btn.dataset.disabled !== 'true';
+          try {
+            await api('/api/admin/codes', {
+              method: 'PATCH',
+              body: JSON.stringify({ code: btn.dataset.toggle, disabled: nextDisabled }),
+            });
+            await loadOverview();
+            showToast(nextDisabled ? '已停用该激活码' : '已恢复该激活码');
+          } catch (err) {
+            showToast(err.message);
+          }
+        }
+      });
+
+      if (getSecret()) {
+        loadOverview().catch(() => {
+          sessionStorage.removeItem(SECRET_KEY);
+        });
+      }
+    </script>
+  </body>
+</html>

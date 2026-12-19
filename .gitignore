@@ -1,0 +1,12 @@
+node_modules/
+dist/
+output/
+.playwright-cli/
+.taste-skill/
+.env
+.env.*
+!.env.example
+*.log
+server/data/
+tsconfig.tsbuildinfo
+.DS_Store
